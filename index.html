@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Register — PES University CS Alumni</title>
+<meta name="description" content="An interactive register of PES University Computer Science alumni: search, filter, and explore career outcomes.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loadingScreen">
+  <div class="loader-mark">
+    <span>PES</span>
+  </div>
+  <p class="loader-label">Opening the register…</p>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="logo">
+    <span class="logo-mark">PES</span>
+    <div class="logo-text">
+      <span class="logo-title">The Register</span>
+      <span class="logo-sub">CS Dept. Alumni &amp; Placements</span>
+    </div>
+  </div>
+
+  <div class="nav-links">
+    <a href="#overview">Overview</a>
+    <a href="#insights">Insights</a>
+    <a href="#directory">Directory</a>
+  </div>
+
+  <div class="nav-right">
+    <button id="favToggleNav" class="icon-btn" title="Show favourites only" aria-label="Show favourites only">
+      <i class="fa-regular fa-star"></i>
+    </button>
+    <button id="themeToggle" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode">
+      <i class="fa-solid fa-moon"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="overview">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Vol. 2026 &middot; Department of Computer Science</p>
+    <h1>The Alumni Register</h1>
+    <p class="hero-copy">Every entry logged, cross-referenced, and open for inspection — search the record of PES University CS graduates and students by name, company, or skill.</p>
+
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="searchInput" type="text" placeholder="Search the register — name, company, skill…" autocomplete="off">
+      <kbd>/</kbd>
+    </div>
+  </div>
+</section>
+
+<!-- Dashboard -->
+<div class="dashboard">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h2><i class="fa-solid fa-sliders"></i> Refine</h2>
+
+    <label class="field-label">Company</label>
+    <select id="companyFilter">
+      <option value="">All companies</option>
+    </select>
+
+    <label class="field-label">Skill</label>
+    <select id="skillFilter">
+      <option value="">All skills</option>
+    </select>
+
+    <label class="field-label">Batch</label>
+    <select id="batchFilter">
+      <option value="">All batches</option>
+    </select>
+
+    <label class="field-label">Status</label>
+    <select id="statusFilter">
+      <option value="">Any status</option>
+      <option value="Employed">Employed</option>
+      <option value="Intern">Interning</option>
+      <option value="Student">Student</option>
+    </select>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="favOnlyCheck">
+      <span>Favourites only</span>
+    </label>
+
+    <div class="sidebar-actions">
+      <button id="resetBtn"><i class="fa-solid fa-rotate-left"></i> Reset filters</button>
+      <button id="exportCSV" class="secondary"><i class="fa-solid fa-file-export"></i> Export CSV</button>
+    </div>
+
+    <div class="sidebar-note">
+      <i class="fa-solid fa-circle-info"></i>
+      <span id="resultCountNote">Loading records…</span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="content">
+
+    <section class="stats">
+      <div class="card">
+        <h3>Total entries</h3>
+        <h1 id="totalAlumni">0</h1>
+        <span class="card-foot">in the register</span>
+      </div>
+      <div class="card">
+        <h3>Companies referenced</h3>
+        <h1 id="totalCompanies">0</h1>
+        <span class="card-foot">recruiters identified</span>
+      </div>
+      <div class="card">
+        <h3>Currently employed / interning</h3>
+        <h1 id="internships">0</h1>
+        <span class="card-foot">out in industry</span>
+      </div>
+      <div class="card">
+        <h3>Enrolled students</h3>
+        <h1 id="students">0</h1>
+        <span class="card-foot">still on campus</span>
+      </div>
+    </section>
+
+    <section class="charts" id="insights">
+      <div class="chart-card">
+        <h2>Top recruiters</h2>
+        <canvas id="companyChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>Top skills declared</h2>
+        <canvas id="skillChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>Entries by batch</h2>
+        <canvas id="batchChart"></canvas>
+      </div>
+    </section>
+
+    <section class="top-recruiters-section">
+      <h2 class="section-title">Leaderboard <span class="section-sub">— top 10 recruiters by headcount</span></h2>
+      <div id="topRecruiters" class="recruiters-list"></div>
+    </section>
+
+    <section id="directory">
+      <div class="toolbar">
+        <h2 class="section-title" style="margin:0;">Directory</h2>
+
+        <div class="toolbar-controls">
+          <label class="field-label inline">Sort</label>
+          <select id="sortSelect">
+            <option value="name-asc">Name (A–Z)</option>
+            <option value="name-desc">Name (Z–A)</option>
+            <option value="batch-desc">Batch (newest)</option>
+            <option value="batch-asc">Batch (oldest)</option>
+            <option value="skills-desc">Most skills tagged</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="Toggle view">
+            <button id="gridViewBtn" class="active" title="Grid view" aria-label="Grid view"><i class="fa-solid fa-grip"></i></button>
+            <button id="listViewBtn" title="List view" aria-label="List view"><i class="fa-solid fa-list"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="cardContainer" class="alumni-grid"></div>
+      <div id="pagination"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Modal -->
+<div id="profileModal" class="modal hidden">
+  <div class="modal-content">
+    <button id="modalClose" class="modal-close" aria-label="Close">&times;</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"><i class="fa-solid fa-circle-check"></i> <span id="toastMsg"></span></div>
+
+<!-- Scroll -->
+<button id="scrollTop" aria-label="Back to top">↑</button>
+
+<footer>
+  <div class="footer-content">
+    <div class="footer-brand">
+      <span class="logo-mark small">PES</span>
+      <div>
+        <h3>The Register</h3>
+        <p>An independent dashboard cataloguing CS alumni outcomes.</p>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <p>Data compiled from publicly listed profiles &middot; refreshed manually.</p>
+      <p id="footerCount">— entries on file</p>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
